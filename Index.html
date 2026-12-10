@@ -116,6 +116,11 @@ nav button.active { color: var(--gold); }
 
 .gold:hover { background: #ffd36b; }
 
+.gold:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 section { padding: 70px 6%; }
 
 .section-title {
@@ -550,10 +555,12 @@ function escapeHTML(value = "") {
 function safeURL(value) {
   try {
     const url = new URL(value);
+
     if (url.protocol === "https:" || url.protocol === "http:") {
       return url.href;
     }
   } catch (error) {}
+
   return "";
 }
 
@@ -566,6 +573,7 @@ function showMessage(message) {
 
 async function loadEvents() {
   const list = document.getElementById("eventList");
+
   list.innerHTML = '<p class="empty">Loading events...</p>';
 
   const { data, error } = await db
@@ -574,12 +582,15 @@ async function loadEvents() {
     .order("event_date", { ascending: true });
 
   if (error) {
-    list.innerHTML = '<p class="empty">Unable to load events. Please try again later.</p>';
+    console.error("Events error:", error);
+    list.innerHTML =
+      '<p class="empty">Unable to load events. Please try again later.</p>';
     return;
   }
 
   if (!data || data.length === 0) {
-    list.innerHTML = '<p class="empty">New events coming soon.</p>';
+    list.innerHTML =
+      '<p class="empty">New events coming soon.</p>';
     return;
   }
 
@@ -587,10 +598,16 @@ async function loadEvents() {
     <div class="card">
       <div class="card-content">
         <h3>${escapeHTML(event.title)}</h3>
-        <p>${escapeHTML(event.description)}</p>
-        <p><strong>Date:</strong> ${escapeHTML(event.event_date || "To be announced")}</p>
-        <p><strong>Time:</strong> ${escapeHTML(event.event_time || "To be announced")}</p>
-        <p><strong>Location:</strong> ${escapeHTML(event.location || "To be announced")}</p>
+        <p>${escapeHTML(event.description || "")}</p>
+        <p><strong>Date:</strong>
+          ${escapeHTML(event.event_date || "To be announced")}
+        </p>
+        <p><strong>Time:</strong>
+          ${escapeHTML(event.event_time || "To be announced")}
+        </p>
+        <p><strong>Location:</strong>
+          ${escapeHTML(event.location || "To be announced")}
+        </p>
       </div>
     </div>
   `).join("");
@@ -601,6 +618,7 @@ async function loadEvents() {
 
 async function loadSermons() {
   const list = document.getElementById("sermonList");
+
   list.innerHTML = '<p class="empty">Loading sermons...</p>';
 
   const { data, error } = await db
@@ -609,12 +627,15 @@ async function loadSermons() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    list.innerHTML = '<p class="empty">Unable to load sermons.</p>';
+    console.error("Sermons error:", error);
+    list.innerHTML =
+      '<p class="empty">Unable to load sermons.</p>';
     return;
   }
 
   if (!data || data.length === 0) {
-    list.innerHTML = '<p class="empty">Sermons coming soon.</p>';
+    list.innerHTML =
+      '<p class="empty">Sermons coming soon.</p>';
     return;
   }
 
@@ -625,9 +646,18 @@ async function loadSermons() {
       <div class="card">
         <div class="card-content">
           <h3>${escapeHTML(sermon.title)}</h3>
-          <p><strong>Speaker:</strong> ${escapeHTML(sermon.speaker || "Salem City Ministry")}</p>
-          <p>${escapeHTML(sermon.description)}</p>
-          ${video ? `<a href="${escapeHTML(video)}" target="_blank" rel="noopener noreferrer">WATCH SERMON →</a>` : ""}
+          <p><strong>Speaker:</strong>
+            ${escapeHTML(sermon.preacher || "Salem City Ministry")}
+          </p>
+          <p>${escapeHTML(sermon.description || "")}</p>
+          <p><strong>Date:</strong>
+            ${escapeHTML(sermon.sermon_date || "Not specified")}
+          </p>
+          ${video
+            ? `<a href="${escapeHTML(video)}"
+                 target="_blank"
+                 rel="noopener noreferrer">WATCH SERMON →</a>`
+            : ""}
         </div>
       </div>
     `;
@@ -635,10 +665,11 @@ async function loadSermons() {
 }
 
 
-/* LOAD MEDIA */
+/* LOAD MEDIA GALLERY */
 
 async function loadMedia() {
   const list = document.getElementById("mediaList");
+
   list.innerHTML = '<p class="empty">Loading gallery...</p>';
 
   const { data, error } = await db
@@ -647,23 +678,31 @@ async function loadMedia() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    list.innerHTML = '<p class="empty">Unable to load gallery.</p>';
+    console.error("Gallery error:", error);
+    list.innerHTML =
+      '<p class="empty">Unable to load gallery.</p>';
     return;
   }
 
   if (!data || data.length === 0) {
-    list.innerHTML = '<p class="empty">Gallery photos coming soon.</p>';
+    list.innerHTML =
+      '<p class="empty">Gallery photos coming soon.</p>';
     return;
   }
 
   list.innerHTML = data.map(photo => {
-    const image = safeURL(photo.media_url);
+    const image = safeURL(photo.image_url);
 
     return `
       <div class="card">
-        ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(photo.caption)}" loading="lazy">` : ""}
+        ${image
+          ? `<img src="${escapeHTML(image)}"
+               alt="${escapeHTML(photo.title || "Ministry photo")}"
+               loading="lazy">`
+          : ""}
         <div class="card-content">
-          <p>${escapeHTML(photo.caption)}</p>
+          <p>${escapeHTML(photo.title || "")}</p>
+          <p>${escapeHTML(photo.description || "")}</p>
         </div>
       </div>
     `;
@@ -674,28 +713,31 @@ async function loadMedia() {
 /* ADMIN LOGIN */
 
 async function login() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
 
   if (!email || !password) {
     alert("Please enter your email and password.");
     return;
   }
 
-  const { error } = await db.auth.signInWithPassword({
+  const { data, error } = await db.auth.signInWithPassword({
     email,
     password
   });
 
   if (error) {
-    alert(error.message);
+    alert("Login failed: " + error.message);
     return;
   }
 
   document.getElementById("loginArea").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
 
-  showMessage("You are signed in.");
+  showMessage("Signed in as " + data.user.email);
 }
 
 
@@ -705,7 +747,7 @@ async function logout() {
   const { error } = await db.auth.signOut();
 
   if (error) {
-    alert(error.message);
+    alert("Sign out failed: " + error.message);
     return;
   }
 
@@ -732,20 +774,27 @@ async function addEvent() {
     return;
   }
 
-  const { error } = await db.from("events").insert(record);
+  const { error } = await db
+    .from("events")
+    .insert(record);
 
   if (error) {
+    console.error("Add event error:", error);
     showMessage("Could not publish event: " + error.message);
     return;
   }
 
   showMessage("Event published successfully!");
 
-  document.getElementById("eventTitle").value = "";
-  document.getElementById("eventDescription").value = "";
-  document.getElementById("eventDate").value = "";
-  document.getElementById("eventTime").value = "";
-  document.getElementById("eventLocation").value = "";
+  [
+    "eventTitle",
+    "eventDescription",
+    "eventDate",
+    "eventTime",
+    "eventLocation"
+  ].forEach(id => {
+    document.getElementById(id).value = "";
+  });
 
   loadEvents();
 }
@@ -756,10 +805,10 @@ async function addEvent() {
 async function addSermon() {
   const record = {
     title: document.getElementById("sermonTitle").value.trim(),
-    speaker: document.getElementById("speaker").value.trim(),
+    preacher: document.getElementById("speaker").value.trim(),
     description: document.getElementById("sermonDescription").value.trim(),
-    video_url: document.getElementById("videoUrl").value.trim(),
-    preached_on: document.getElementById("sermonDate").value || null
+    video_url: document.getElementById("videoUrl").value.trim() || null,
+    sermon_date: document.getElementById("sermonDate").value || null
   };
 
   if (!record.title) {
@@ -767,20 +816,32 @@ async function addSermon() {
     return;
   }
 
-  const { error } = await db.from("sermons").insert(record);
+  if (record.video_url && !safeURL(record.video_url)) {
+    showMessage("Please enter a valid video link.");
+    return;
+  }
+
+  const { error } = await db
+    .from("sermons")
+    .insert(record);
 
   if (error) {
+    console.error("Add sermon error:", error);
     showMessage("Could not publish sermon: " + error.message);
     return;
   }
 
   showMessage("Sermon published successfully!");
 
-  document.getElementById("sermonTitle").value = "";
-  document.getElementById("speaker").value = "";
-  document.getElementById("sermonDescription").value = "";
-  document.getElementById("videoUrl").value = "";
-  document.getElementById("sermonDate").value = "";
+  [
+    "sermonTitle",
+    "speaker",
+    "sermonDescription",
+    "videoUrl",
+    "sermonDate"
+  ].forEach(id => {
+    document.getElementById(id).value = "";
+  });
 
   loadSermons();
 }
@@ -790,18 +851,21 @@ async function addSermon() {
 
 async function addPhoto() {
   const record = {
-    caption: document.getElementById("photoCaption").value.trim(),
-    media_url: document.getElementById("photoUrl").value.trim()
+    title: document.getElementById("photoCaption").value.trim(),
+    image_url: document.getElementById("photoUrl").value.trim()
   };
 
-  if (!record.caption || !safeURL(record.media_url)) {
+  if (!record.title || !safeURL(record.image_url)) {
     showMessage("Please enter a caption and a valid image URL.");
     return;
   }
 
-  const { error } = await db.from("gallery").insert(record);
+  const { error } = await db
+    .from("gallery")
+    .insert(record);
 
   if (error) {
+    console.error("Add photo error:", error);
     showMessage("Could not add photo: " + error.message);
     return;
   }
@@ -815,30 +879,39 @@ async function addPhoto() {
 }
 
 
-/* CHECK EXISTING LOGIN */
+/* CHECK EXISTING LOGIN SESSION */
 
-db.auth.getSession().then(({ data, error }) => {
-  if (error) return;
+async function checkSession() {
+  const { data, error } = await db.auth.getSession();
 
-  if (data.session) {
-    document.getElementById("loginArea").classList.add("hidden");
-    document.getElementById("dashboard").classList.remove("hidden");
+  if (error) {
+    console.error("Session error:", error);
+    return;
   }
-});
+
+  const signedIn = !!data.session;
+
+  document.getElementById("loginArea")
+    .classList.toggle("hidden", signedIn);
+
+  document.getElementById("dashboard")
+    .classList.toggle("hidden", !signedIn);
+}
+
+checkSession();
 
 
 /* KEEP ADMIN SCREEN IN SYNC */
 
 db.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    document.getElementById("loginArea").classList.add("hidden");
-    document.getElementById("dashboard").classList.remove("hidden");
-  } else {
-    document.getElementById("loginArea").classList.remove("hidden");
-    document.getElementById("dashboard").classList.add("hidden");
-  }
-});
+  const signedIn = !!session;
 
+  document.getElementById("loginArea")
+    .classList.toggle("hidden", signedIn);
+
+  document.getElementById("dashboard")
+    .classList.toggle("hidden", !signedIn);
+});
 </script>
 
 </body>
