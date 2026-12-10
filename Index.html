@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salem City Ministry</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080d1d;color:white;font-family:'DM Sans',sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;background:#070b19;position:sticky;top:0;z-index:10}
+.logo{font-family:'Playfair Display',serif;font-size:25px}
+.logo span{color:#e9b63e}
+nav{display:flex;gap:22px}
+nav button{background:none;border:0;color:white;font-weight:bold;cursor:pointer}
+nav button:hover{color:#e9b63e}
+.hero{min-height:510px;display:flex;align-items:center;padding:7%;background:linear-gradient(90deg,#050916 5%,#050916d9 40%,#05091630),url('https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1800&q=85') center/cover}
+.hero h1{font-size:clamp(48px,7vw,80px);font-family:'Playfair Display',serif;line-height:1.05}
+.hero h1 span{color:#e9b63e}
+.hero p{font-size:19px;margin:20px 0;line-height:1.6}
+.script{font-family:'Playfair Display',serif;font-style:italic;color:#e9b63e;font-size:35px}
+.gold{background:#e9b63e;color:#101321;border:0;padding:13px 23px;border-radius:30px;font-weight:bold;cursor:pointer}
+.gold:hover{background:#ffd36b}
+section{padding:65px 6%}
+.section-title{text-align:center;margin-bottom:35px}
+.section-title small{color:#e9b63e;letter-spacing:3px}
+.section-title h2{font-family:'Playfair Display',serif;font-size:38px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:#131c33;border:1px solid #ffffff20;border-radius:14px;overflow:hidden}
+.card img{width:100%;height:190px;object-fit:cover}
+.card-content{padding:22px}
+.card h3{font-size:22px;margin-bottom:12px}
+.card p{color:#c4cad8;line-height:1.6;margin-bottom:12px}
+.card a{color:#e9b63e;text-decoration:none;font-weight:bold}
+.about{background:#111a30;text-align:center}
+.about p{max-width:700px;margin:20px auto;color:#c4cad8;line-height:1.8}
+.empty{text-align:center;color:#b9c1d0;padding:30px}
+.admin{max-width:650px;margin:30px auto;background:#131c33;padding:25px;border-radius:15px}
+.admin input,.admin textarea{width:100%;padding:12px;margin:8px 0 16px;background:#080d1d;border:1px solid #44506a;color:white;border-radius:7px}
+.admin label{display:block;color:#e9b63e}
+.admin h2{margin-bottom:20px}
+.hidden{display:none}
+footer{text-align:center;padding:40px;background:#050916;color:#aeb3c1}
+footer span{color:#e9b63e}
+@media(max-width:750px){
+header{flex-wrap:wrap;gap:15px}
+nav{width:100%;justify-content:center;gap:13px;flex-wrap:wrap}
+nav button{font-size:12px}
+.cards{grid-template-columns:1fr}
+.hero{min-height:420px}
+.hero h1{font-size:48px}
+section{padding:45px 5%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">SALEM CITY <span>MINISTRY</span></div>
+<nav>
+<button onclick="showSection('home')">Home</button>
+<button onclick="showSection('events')">Events</button>
+<button onclick="showSection('sermons')">Sermons</button>
+<button onclick="showSection('media')">Media</button>
+<button onclick="showSection('about')">About</button>
+<button onclick="showSection('admin')">Admin</button>
+</nav>
+</header>
+
+<main id="home">
+<div class="hero">
+<div>
+<div class="script">Welcome to</div>
+<h1>Salem City<br><span>Ministry</span></h1>
+<p>A people transformed by God's Word,<br>for a greater purpose.</p>
+<button class="gold" onclick="showSection('sermons')">WATCH OUR SERMONS →</button>
+</div>
+</div>
+
+<section>
+<div class="section-title">
+<small>WORSHIP · GROW · SERVE</small>
+<h2>Explore Salem City</h2>
+</div>
+<div class="cards">
+<div class="card">
+<img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?w=700" alt="Church event">
+<div class="card-content">
+<h3>Upcoming Events</h3>
+<p>Be part of what God is doing.</p>
+<button class="gold" onclick="showSection('events')">View Events →</button>
+</div>
+</div>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=700" alt="Bible">
+<div class="card-content">
+<h3>Sermons</h3>
+<p>Be inspired. Grow in faith.</p>
+<button class="gold" onclick="showSection('sermons')">Watch Sermons →</button>
+</div>
+</div>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=700" alt="Worship media">
+<div class="card-content">
+<h3>Media Gallery</h3>
+<p>Relive the ministry moments.</p>
+<button class="gold" onclick="showSection('media')">View Media →</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<section id="events" class="hidden">
+<div class="section-title">
+<small>GATHER · CONNECT · GROW</small>
+<h2>Upcoming Events</h2>
+</div>
+<div id="eventList" class="cards"></div>
+</section>
+
+<section id="sermons" class="hidden">
+<div class="section-title">
+<small>LISTEN · LEARN · LIVE</small>
+<h2>Our Sermons</h2>
+</div>
+<div id="sermonList" class="cards"></div>
+</section>
+
+<section id="media" class="hidden">
+<div class="section-title">
+<small>MINISTRY MOMENTS</small>
+<h2>Media Gallery</h2>
+</div>
+<div id="mediaList" class="cards"></div>
+</section>
+
+<section id="about" class="about hidden">
+<div class="section-title">
+<small>WHO WE ARE</small>
+<h2>About Salem City Ministry</h2>
+</div>
+<p>Salem City Ministry is a place where people come together to worship, grow in faith and serve with purpose.</p>
+<p><strong>WORSHIP · GROW · SERVE</strong></p>
+</section>
+
+<section id="admin" class="hidden">
+<div class="section-title">
+<small>ADMINISTRATION</small>
+<h2>Ministry Dashboard</h2>
+</div>
+
+<div class="admin">
+<div id="loginArea">
+<h2>Administrator Login</h2>
+<label>Email</label>
+<input id="email" type="email" placeholder="Admin email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Password">
+<button class="gold" onclick="login()">Sign In</button>
+</div>
+
+<div id="dashboard" class="hidden">
+<h2>Welcome, Administrator</h2>
+
+<h3>Add an Event</h3>
+<label>Event Name</label>
+<input id="eventTitle" placeholder="Event name">
+<label>Description</label>
+<textarea id="eventDescription" placeholder="Event details"></textarea>
+<label>Date</label>
+<input id="eventDate" type="date">
+<label>Time</label>
+<input id="eventTime" type="time">
+<label>Location</label>
+<input id="eventLocation" placeholder="Event location">
+<button class="gold" onclick="addEvent()">Publish Event</button>
+
+<hr style="margin:30px 0;border-color:#44506a">
+
+<h3>Add a Sermon</h3>
+<label>Sermon Title</label>
+<input id="sermonTitle" placeholder="Sermon title">
+<label>Speaker</label>
+<input id="speaker" placeholder="Speaker's name">
+<label>Description</label>
+<textarea id="sermonDescription" placeholder="Sermon description"></textarea>
+<label>Video Link</label>
+<input id="videoUrl" type="url" placeholder="YouTube video link">
+<label>Date</label>
+<input id="sermonDate" type="date">
+<button class="gold" onclick="addSermon()">Publish Sermon</button>
+
+<hr style="margin:30px 0;border-color:#44506a">
+
+<h3>Add Gallery Photo</h3>
+<label>Photo Caption</label>
+<input id="photoCaption" placeholder="Photo caption">
+<label>Image URL</label>
+<input id="photoUrl" type="url" placeholder="Public image URL">
+<button class="gold" onclick="addPhoto()">Add Photo</button>
+
+<br><br>
+<button class="gold" onclick="logout()">Sign Out</button>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="logo">SALEM CITY <span>MINISTRY</span></div>
+<p>WORSHIP · GROW · SERVE</p>
+<br>
+<p>© <span id="year"></span> Salem City Ministry. All rights reserved.</p>
+</footer>
+
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function showSection(id) {
+["home","events","sermons","media","about","admin"].forEach(section => {
+document.getElementById(section).classList.toggle("hidden",section !== id);
+});
+if(id==="events") loadEvents();
+if(id==="sermons") loadSermons();
+if(id==="media") loadMedia();
+window.scrollTo(0,0);
+}
+
+function escapeHTML(value="") {
+return String(value).replace(/[&<>"']/g, char => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
+
+async function loadEvents(){
+const {data,error}=await db.from("events").select("*").order("event_date");
+const list=document.getElementById("eventList");
+if(error){list.innerHTML='<p class="empty">Unable to load events.</p>';return;}
+list.innerHTML=data.length ? data.map(e=>`
+<div class="card"><div class="card-content">
+<h3>${escapeHTML(e.title)}</h3>
+<p>${escapeHTML(e.description)}</p>
+<p>${escapeHTML(e.event_date || "Date to be announced")}</p>
+<p>${escapeHTML(e.event_time || "")}</p>
+<p>${escapeHTML(e.location || "")}</p>
+</div></div>`).join("") : '<p class="empty">New events coming soon.</p>';
+}
+
+async function loadSermons(){
+const {data,error}=await db.from("sermons").select("*").order("created_at",{ascending:false});
+const list=document.getElementById("sermonList");
+if(error){list.innerHTML='<p class="empty">Unable to load sermons.</p>';return;}
+list.innerHTML=data.length ? data.map(s=>`
+<div class="card"><div class="card-content">
+<h3>${escapeHTML(s.title)}</h3>
+<p>Speaker: ${escapeHTML(s.speaker || "Salem City Ministry")}</p>
+<p>${escapeHTML(s.description)}</p>
+${s.video_url ? `<a href="${escapeHTML(s.video_url)}" target="_blank" rel="noopener">WATCH SERMON →</a>` : ""}
+</div></div>`).join("") : '<p class="empty">Sermons coming soon.</p>';
+}
+
+async function loadMedia(){
+const {data,error}=await db.from("gallery").select("*").order("created_at",{ascending:false});
+const list=document.getElementById("mediaList");
+if(error){list.innerHTML='<p class="empty">Unable to load media.</p>';return;}
+list.innerHTML=data.length ? data.map(m=>`
+<div class="card">
+<img src="${escapeHTML(m.media_url)}" alt="${escapeHTML(m.caption)}">
+<div class="card-content"><p>${escapeHTML(m.caption)}</p></div>
+</div>`).join("") : '<p class="empty">Gallery photos coming soon.</p>';
+}
+
+async function login(){
+const email=document.getElementById("email").value;
+const password=document.getElementById("password").value;
+const {error}=await db.auth.signInWithPassword({email,password});
+if(error){alert(error.message);return;}
+document.getElementById("loginArea").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+}
+
+async function logout(){
+await db.auth.signOut();
+document.getElementById("loginArea").classList.remove("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+alert("You have signed out.");
+}
+
+async function addEvent(){
+const record={
+title:document.getElementById("eventTitle").value,
+description:document.getElementById("eventDescription").value,
+event_date:document.getElementById("eventDate").value || null,
+event_time:document.getElementById("eventTime").value,
+location:document.getElementById("eventLocation").value
+};
+const {error}=await db.from("events").insert(record);
+if(error){alert(error.message);return;}
+alert("Event published!");
+loadEvents();
+}
+
+async function addSermon(){
+const record={
+title:document.getElementById("sermonTitle").value,
+speaker:document.getElementById("speaker").value,
+description:document.getElementById("sermonDescription").value,
+video_url:document.getElementById("videoUrl").value,
+preached_on:document.getElementById("sermonDate").value || null
+};
+const {error}=await db.from("sermons").insert(record);
+if(error){alert(error.message);return;}
+alert("Sermon published!");
+loadSermons();
+}
+
+async function addPhoto(){
+const record={
+caption:document.getElementById("photoCaption").value,
+media_url:document.getElementById("photoUrl").value
+};
+const {error}=await db.from("gallery").insert(record);
+if(error){alert(error.message);return;}
+alert("Photo added!");
+loadMedia();
+}
+
+db.auth.getSession().then(({data})=>{
+if(data.session){
+document.getElementById("loginArea").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+}
+});
+</script>
+
+</body>
+</html>
